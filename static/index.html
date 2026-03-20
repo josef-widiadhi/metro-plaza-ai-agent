@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MetroCity Plaza</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b14;--panel:#12121e;--panel2:#191928;--border:#272740;
+  --accent:#f7c948;--red:#e05c5c;--teal:#5ce0b0;--blue:#5c9ce0;
+  --purple:#9966cc;--orange:#e8a020;--agent:#88ddff;
+  --text:#e4e4f0;--muted:#5a5a7a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Space Mono',monospace;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);pointer-events:none;z-index:9999;}
+
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;}
+.screen.active{display:flex;}
+
+/* ── LOGIN ── */
+#loginScreen{background:radial-gradient(ellipse at 50% 60%,#151530 0%,#08080f 100%);}
+.login-glow{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);width:500px;height:500px;background:radial-gradient(circle,rgba(92,224,176,0.06) 0%,transparent 70%);pointer-events:none;}
+.login-box{position:relative;z-index:1;background:var(--panel);border:2px solid var(--border);width:460px;max-height:95vh;overflow-y:auto;padding:24px 28px;box-shadow:0 0 60px rgba(92,224,176,0.07);}
+.login-box::-webkit-scrollbar{width:4px;}.login-box::-webkit-scrollbar-thumb{background:var(--border);}
+.login-title{font-family:'Silkscreen',monospace;font-size:22px;color:var(--accent);text-align:center;letter-spacing:4px;text-shadow:0 0 20px rgba(247,201,72,0.4);margin-bottom:3px;}
+.login-sub{text-align:center;font-size:10px;color:var(--muted);letter-spacing:2px;margin-bottom:16px;}
+.form-row{margin-bottom:12px;}
+.form-label{display:block;font-family:'Silkscreen',monospace;font-size:9px;color:var(--accent);letter-spacing:2px;margin-bottom:4px;}
+.form-input{width:100%;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-family:'Space Mono',monospace;font-size:13px;padding:7px 10px;outline:none;}
+.form-input:focus{border-color:var(--teal);}
+.form-textarea{width:100%;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-family:'Space Mono',monospace;font-size:11px;padding:7px 10px;outline:none;resize:vertical;min-height:52px;}
+.form-textarea:focus{border-color:var(--agent);}
+.gender-row{display:flex;gap:6px;}
+.gender-btn{flex:1;padding:7px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);font-family:'Silkscreen',monospace;font-size:10px;cursor:pointer;text-align:center;transition:all .15s;}
+.gender-btn.active{background:rgba(92,224,176,0.1);border-color:var(--teal);color:var(--teal);}
+.swatch-row{display:flex;gap:5px;flex-wrap:wrap;}
+.swatch{width:30px;height:30px;border:2px solid var(--border);cursor:pointer;transition:all .15s;}
+.swatch.active{border-color:var(--accent);box-shadow:0 0 8px rgba(247,201,72,0.5);}
+.hair-selector{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;}
+.hair-opt{background:var(--panel2);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;height:36px;transition:all .15s;font-family:'Silkscreen',monospace;font-size:8px;color:var(--muted);}
+.hair-opt canvas{image-rendering:pixelated;}
+.hair-opt.active{border-color:var(--accent);background:rgba(247,201,72,0.08);}
+.outfit-selector{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;}
+.outfit-opt{background:var(--panel2);border:1px solid var(--border);cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:3px 2px;gap:1px;transition:all .15s;font-family:'Silkscreen',monospace;font-size:7px;color:var(--muted);}
+.outfit-opt canvas{image-rendering:pixelated;}
+.outfit-opt.active{border-color:var(--teal);color:var(--teal);background:rgba(92,224,176,0.08);}
+#loginPreview{display:flex;justify-content:center;margin:10px 0 4px;}
+#previewCanvas{image-rendering:pixelated;}
+.enter-btn{width:100%;margin-top:14px;background:var(--accent);border:none;color:#0b0b14;font-family:'Silkscreen',monospace;font-size:12px;letter-spacing:3px;padding:12px;cursor:pointer;transition:all .15s;}
+.enter-btn:hover{background:#ffe066;box-shadow:0 0 20px rgba(247,201,72,0.4);}
+.enter-btn:disabled{background:var(--muted);cursor:default;}
+.err-msg{color:var(--red);font-size:10px;text-align:center;margin-top:6px;min-height:14px;}
+
+/* Agent hire section in login */
+.agent-section{border:1px solid rgba(136,221,255,0.3);background:rgba(136,221,255,0.04);padding:10px;margin-top:4px;}
+.agent-section-title{font-family:'Silkscreen',monospace;font-size:9px;color:var(--agent);letter-spacing:2px;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.agent-toggle{display:flex;align-items:center;gap:6px;cursor:pointer;margin-bottom:8px;}
+.agent-toggle input[type=checkbox]{accent-color:var(--agent);}
+.agent-toggle span{font-size:10px;color:var(--muted);}
+.agent-fields{display:none;}
+.agent-fields.visible{display:block;}
+
+/* ── PLAZA ── */
+#plazaScreen{flex-direction:column;align-items:stretch;justify-content:flex-start;}
+.plaza-header{background:var(--panel);border-bottom:2px solid var(--border);display:flex;align-items:center;gap:8px;padding:5px 14px;flex-shrink:0;flex-wrap:wrap;}
+.plaza-logo{font-family:'Silkscreen',monospace;font-size:14px;color:var(--accent);letter-spacing:2px;}
+.plaza-logo span{color:var(--teal);}
+.plaza-room{font-size:9px;color:var(--muted);letter-spacing:1px;padding:2px 7px;background:var(--panel2);border:1px solid var(--border);}
+#onlineCount{font-size:9px;color:var(--teal);}
+.plaza-me{margin-left:auto;font-size:10px;color:var(--text);}
+.plaza-me span{color:var(--accent);}
+.logout-btn{background:none;border:1px solid var(--border);color:var(--muted);font-family:'Silkscreen',monospace;font-size:8px;padding:3px 7px;cursor:pointer;letter-spacing:1px;}
+.logout-btn:hover{border-color:var(--red);color:var(--red);}
+.agent-btn{background:none;border:1px solid rgba(136,221,255,0.4);color:var(--agent);font-family:'Silkscreen',monospace;font-size:8px;padding:3px 8px;cursor:pointer;letter-spacing:1px;}
+.agent-btn:hover{background:rgba(136,221,255,0.08);}
+.agent-btn.active{background:rgba(136,221,255,0.15);border-color:var(--agent);}
+
+.plaza-body{flex:1;display:flex;overflow:hidden;min-height:0;}
+#canvasWrap{flex:1;min-width:0;min-height:0;position:relative;overflow:hidden;background:#06061a;cursor:default;}
+#canvasWrap.clickable{cursor:pointer;}
+#plazaCanvas{position:absolute;top:0;left:0;image-rendering:pixelated;}
+
+/* ── RIGHT SIDEBAR ── */
+.right-sidebar{width:260px;flex-shrink:0;background:var(--panel);border-left:2px solid var(--border);display:flex;flex-direction:column;}
+.sidebar-tabs{display:flex;border-bottom:2px solid var(--border);flex-shrink:0;}
+.stab{flex:1;padding:7px 3px;font-family:'Silkscreen',monospace;font-size:8px;color:var(--muted);text-align:center;cursor:pointer;letter-spacing:1px;border-right:1px solid var(--border);transition:all .15s;}
+.stab:last-child{border-right:none;}
+.stab.active{color:var(--accent);background:rgba(247,201,72,0.06);}
+.stab .badge{display:inline-block;background:var(--red);color:#fff;font-size:7px;padding:1px 3px;margin-left:2px;border-radius:8px;}
+.tab-panel{display:none;flex:1;flex-direction:column;min-height:0;overflow:hidden;}
+.tab-panel.active{display:flex;}
+
+/* Chat tab */
+#chatLog{flex:1;overflow-y:auto;padding:6px 8px;display:flex;flex-direction:column;gap:3px;font-size:10px;line-height:1.5;}
+#chatLog::-webkit-scrollbar{width:3px;}.#chatLog::-webkit-scrollbar-thumb{background:var(--border);}
+.chat-msg{padding:3px 6px;border-left:2px solid var(--border);word-break:break-word;}
+.chat-msg .who{font-size:8px;display:block;margin-bottom:1px;font-family:'Silkscreen',monospace;}
+.chat-msg.system{border-color:var(--teal);color:var(--muted);}
+.chat-msg.system .who{color:var(--teal);}
+.chat-msg.mine{border-color:var(--blue);}
+.chat-msg.mine .who{color:var(--blue);}
+.chat-msg.npc-msg .who{color:var(--purple);}
+.chat-msg.npc-msg{border-color:var(--purple);}
+.chat-msg.agent-msg .who{color:var(--agent);}
+.chat-msg.agent-msg{border-color:var(--agent);}
+.chat-input-row{padding:6px;border-top:1px solid var(--border);display:flex;gap:3px;flex-shrink:0;}
+#chatInput{flex:1;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-family:'Space Mono',monospace;font-size:11px;padding:5px 7px;outline:none;}
+#chatInput:focus{border-color:var(--teal);}
+#sendBtn{background:var(--teal);border:none;color:var(--bg);font-family:'Silkscreen',monospace;font-size:8px;padding:0 8px;cursor:pointer;}
+
+/* DM tab */
+.dm-header{padding:7px 10px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.dm-target-label{font-family:'Silkscreen',monospace;font-size:8px;color:var(--muted);}
+.dm-target-name{color:var(--accent);font-size:11px;margin-top:1px;}
+.dm-no-target{font-size:10px;color:var(--muted);padding:16px 10px;text-align:center;line-height:1.9;}
+#dmLog{flex:1;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:3px;font-size:10px;line-height:1.5;}
+.dm-msg{padding:4px 8px;max-width:92%;word-break:break-word;border-radius:2px;}
+.dm-msg.from-me{background:rgba(92,156,224,0.12);border:1px solid rgba(92,156,224,0.3);align-self:flex-end;}
+.dm-msg.from-other{background:rgba(18,18,40,0.8);border:1px solid var(--border);align-self:flex-start;}
+.dm-msg .dm-who{font-size:8px;color:var(--muted);margin-bottom:1px;font-family:'Silkscreen',monospace;}
+.dm-msg.from-me .dm-who{color:var(--blue);}
+.dm-msg.from-other .dm-who{color:var(--accent);}
+.dm-typing{padding:5px 10px;font-size:9px;color:var(--muted);font-style:italic;flex-shrink:0;}
+.dm-input-row{padding:6px;border-top:1px solid var(--border);display:flex;gap:3px;flex-shrink:0;}
+#dmInput{flex:1;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-family:'Space Mono',monospace;font-size:11px;padding:5px 7px;outline:none;}
+#dmInput:focus{border-color:var(--purple);}
+#dmSendBtn{background:var(--purple);border:none;color:#fff;font-family:'Silkscreen',monospace;font-size:8px;padding:0 8px;cursor:pointer;}
+#dmSendBtn:disabled{background:var(--muted);cursor:default;}
+
+/* Agent tab */
+#panelAgent{flex-direction:column;overflow-y:auto;}
+.agent-status-box{padding:10px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.agent-status-title{font-family:'Silkscreen',monospace;font-size:9px;color:var(--agent);letter-spacing:1px;margin-bottom:6px;}
+.agent-info{font-size:10px;color:var(--muted);line-height:1.8;}
+.agent-info b{color:var(--text);}
+.agent-task-box{padding:10px;border-bottom:1px solid var(--border);}
+.agent-task-label{font-family:'Silkscreen',monospace;font-size:8px;color:var(--muted);letter-spacing:1px;margin-bottom:4px;}
+.agent-task-input{width:100%;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-family:'Space Mono',monospace;font-size:10px;padding:5px 7px;outline:none;resize:vertical;min-height:44px;}
+.agent-task-input:focus{border-color:var(--agent);}
+.agent-recall-btn{width:100%;background:rgba(224,92,92,0.15);border:1px solid var(--red);color:var(--red);font-family:'Silkscreen',monospace;font-size:9px;padding:7px;cursor:pointer;margin-top:8px;letter-spacing:1px;}
+.agent-recall-btn:hover{background:rgba(224,92,92,0.25);}
+.agent-summary-box{padding:10px;}
+.agent-summary-title{font-family:'Silkscreen',monospace;font-size:8px;color:var(--agent);letter-spacing:1px;margin-bottom:6px;}
+.agent-summary-text{font-size:10px;color:var(--text);line-height:1.7;background:var(--panel2);border:1px solid var(--border);padding:8px;max-height:180px;overflow-y:auto;}
+.no-agent-msg{padding:20px 12px;font-size:10px;color:var(--muted);text-align:center;line-height:1.9;}
+.spawn-agent-btn{width:calc(100% - 20px);margin:10px;background:rgba(136,221,255,0.12);border:1px solid rgba(136,221,255,0.4);color:var(--agent);font-family:'Silkscreen',monospace;font-size:9px;padding:9px;cursor:pointer;letter-spacing:1px;}
+.spawn-agent-btn:hover{background:rgba(136,221,255,0.2);}
+
+/* Controls bar */
+.controls-bar{background:var(--panel);border-top:2px solid var(--border);padding:4px 12px;display:flex;align-items:center;gap:10px;flex-shrink:0;font-size:9px;color:var(--muted);flex-wrap:wrap;}
+.kbd{background:var(--panel2);border:1px solid var(--border);border-bottom:2px solid var(--border);padding:1px 5px;font-family:'Silkscreen',monospace;font-size:8px;color:var(--text);}
+
+/* Overlays */
+.players-panel{position:absolute;top:8px;left:8px;z-index:20;background:rgba(14,14,24,0.92);border:1px solid var(--border);padding:8px 10px;min-width:140px;font-size:9px;backdrop-filter:blur(4px);}
+.players-panel-title{font-family:'Silkscreen',monospace;font-size:8px;color:var(--muted);letter-spacing:1px;margin-bottom:5px;}
+.player-entry{display:flex;align-items:center;gap:4px;margin-bottom:3px;line-height:1.3;}
+.player-entry.clickable{cursor:pointer;}
+.player-entry.clickable:hover .player-name{color:var(--accent);}
+.player-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.npc-tag{font-size:7px;padding:0 3px;background:rgba(153,102,204,0.2);border:1px solid rgba(153,102,204,0.4);color:var(--purple);font-family:'Silkscreen',monospace;}
+.agent-tag{font-size:7px;padding:0 3px;background:rgba(136,221,255,0.15);border:1px solid rgba(136,221,255,0.35);color:var(--agent);font-family:'Silkscreen',monospace;}
+.topic-banner{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);z-index:15;background:rgba(14,14,24,0.88);border:1px solid var(--border);padding:3px 12px;font-size:9px;color:var(--muted);text-align:center;white-space:nowrap;max-width:65%;overflow:hidden;text-overflow:ellipsis;}
+.topic-banner span{color:var(--accent);}
+.npc-loading{position:absolute;top:8px;right:8px;z-index:20;background:rgba(153,102,204,0.12);border:1px solid rgba(153,102,204,0.35);padding:3px 9px;font-size:8px;color:var(--purple);font-family:'Silkscreen',monospace;display:none;}
+.npc-loading.visible{display:block;}
+
+/* Conversation lock UI */
+.conv-status{position:absolute;top:44px;left:50%;transform:translateX(-50%);z-index:25;
+  background:rgba(14,14,28,0.94);border:1px solid var(--accent);
+  padding:5px 16px;font-size:10px;color:var(--accent);font-family:'Silkscreen',monospace;
+  letter-spacing:1px;display:none;gap:8px;align-items:center;white-space:nowrap;}
+.conv-status.visible{display:flex;}
+.conv-status-name{color:#fff;}
+.conv-end-btn{background:none;border:1px solid rgba(224,92,92,0.5);color:var(--red);
+  font-family:'Silkscreen',monospace;font-size:8px;padding:2px 7px;cursor:pointer;
+  letter-spacing:1px;margin-left:4px;}
+.conv-end-btn:hover{background:rgba(224,92,92,0.15);}
+#canvasTooltip{position:absolute;z-index:30;background:rgba(14,14,24,0.95);border:1px solid var(--border);padding:4px 8px;font-size:9px;color:var(--text);pointer-events:none;display:none;white-space:nowrap;}
+#canvasTooltip .tt-name{font-family:'Silkscreen',monospace;font-size:10px;}
+#canvasTooltip .tt-hint{color:var(--muted);}
+
+/* Agent Summary notification */
+.agent-notif{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:50;background:rgba(14,14,24,0.97);border:2px solid var(--agent);padding:12px 16px;font-size:10px;max-width:400px;display:none;box-shadow:0 0 30px rgba(136,221,255,0.2);}
+.agent-notif.visible{display:block;animation:fadeSlide .4s ease;}
+@keyframes fadeSlide{from{opacity:0;transform:translate(-50%,10px);}to{opacity:1;transform:translate(-50%,0);}}
+.agent-notif-title{font-family:'Silkscreen',monospace;font-size:10px;color:var(--agent);margin-bottom:6px;}
+.agent-notif-text{color:var(--text);line-height:1.7;max-height:120px;overflow-y:auto;}
+.agent-notif-close{margin-top:8px;font-family:'Silkscreen',monospace;font-size:8px;color:var(--muted);cursor:pointer;text-align:right;}
+.agent-notif-close:hover{color:var(--text);}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════
+     LOGIN / CHARACTER CREATION
+═════════════════════════════════════════════════════════ -->
+<div id="loginScreen" class="screen active">
+  <div class="login-glow"></div>
+  <div class="login-box">
+    <div class="login-title">METRO<span style="color:var(--teal)">CITY</span></div>
+    <div class="login-sub">// CHARACTER CREATION //</div>
+    <div id="loginPreview"><canvas id="previewCanvas" width="96" height="96"></canvas></div>
+
+    <div class="form-row">
+      <label class="form-label">// NAME</label>
+      <input class="form-input" id="nameInput" maxlength="16" placeholder="Enter your name..." autocomplete="off">
+    </div>
+    <div class="form-row">
+      <label class="form-label">// GENDER</label>
+      <div class="gender-row">
+        <div class="gender-btn active" data-g="male"   onclick="setGender('male')">MALE</div>
+        <div class="gender-btn"        data-g="female" onclick="setGender('female')">FEMALE</div>
+        <div class="gender-btn"        data-g="other"  onclick="setGender('other')">OTHER</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">// SKIN TONE</label>
+      <div class="swatch-row" id="skinSwatches"></div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">// HAIR</label>
+      <div class="hair-selector" id="hairSelector"></div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">// OUTFIT</label>
+      <div class="outfit-selector" id="outfitSelector"></div>
+    </div>
+
+    <!-- AI Agent hire section -->
+    <div class="agent-section">
+      <div class="agent-section-title">🤖 HIRE AI AGENT</div>
+      <label class="agent-toggle">
+        <input type="checkbox" id="agentToggle" onchange="toggleAgentFields()">
+        <span>Deploy an AI agent to represent me in the plaza</span>
+      </label>
+      <div class="agent-fields" id="agentFields">
+        <div class="form-row" style="margin-bottom:8px;">
+          <label class="form-label" style="color:var(--agent)">// AGENT PERSONALITY</label>
+          <textarea class="form-textarea" id="agentPersonality" placeholder="e.g. A curious philosopher who questions everything and seeks the truth through dialogue..."></textarea>
+        </div>
+        <div class="form-row" style="margin-bottom:8px;">
+          <label class="form-label" style="color:var(--agent)">// AGENT TASK / TOPIC</label>
+          <textarea class="form-textarea" id="agentTask" placeholder="e.g. Find out what Socrates and Einstein think about whether power corrupts absolutely..."></textarea>
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <label class="form-label" style="color:var(--agent)">// AGENT APPEARANCE</label>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <div class="swatch-row" id="agentSkinSwatches" style="gap:4px;"></div>
+          </div>
+          <div class="hair-selector" id="agentHairSelector" style="margin-top:4px;"></div>
+          <div class="outfit-selector" id="agentOutfitSelector" style="margin-top:4px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="err-msg" id="errMsg"></div>
+    <button class="enter-btn" id="enterBtn" onclick="doLogin()">ENTER PLAZA</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     PLAZA SCREEN
+═════════════════════════════════════════════════════════ -->
+<div id="plazaScreen" class="screen">
+  <div class="plaza-header">
+    <div class="plaza-logo">METRO<span>CITY</span></div>
+    <div class="plaza-room">CENTRAL PLAZA</div>
+    <div id="onlineCount">0 online</div>
+    <div class="plaza-me">as <span id="myNameDisplay">-</span></div>
+    <button class="agent-btn" id="agentHeaderBtn" onclick="switchTab('agent')" style="display:none">🤖 MY AGENT</button>
+    <button class="logout-btn" onclick="doLogout()">LEAVE</button>
+  </div>
+
+  <div class="plaza-body">
+    <div id="canvasWrap">
+      <canvas id="plazaCanvas"></canvas>
+
+      <div class="players-panel">
+        <div class="players-panel-title">// PLAZA</div>
+        <div id="playersList"></div>
+      </div>
+
+      <div class="topic-banner"><span>TOPIC:</span> power, morality &amp; human darkness throughout history</div>
+      <div class="npc-loading" id="npcLoading">AI thinking...</div>
+      <div class="conv-status" id="convStatus">
+        TALKING WITH <span class="conv-status-name" id="convStatusName"></span>
+        <button class="conv-end-btn" onclick="endConversation()">ESC</button>
+      </div>
+      <div id="canvasTooltip"><div class="tt-name" id="ttName"></div><div class="tt-hint" id="ttHint"></div></div>
+
+      <!-- Agent summary notification -->
+      <div class="agent-notif" id="agentNotif">
+        <div class="agent-notif-title">🤖 AGENT REPORT</div>
+        <div class="agent-notif-text" id="agentNotifText"></div>
+        <div class="agent-notif-close" onclick="document.getElementById('agentNotif').classList.remove('visible')">[ DISMISS ]</div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="right-sidebar">
+      <div class="sidebar-tabs">
+        <div class="stab active" id="tabChat"  onclick="switchTab('chat')">PLAZA</div>
+        <div class="stab"        id="tabDM"    onclick="switchTab('dm')">DM <span class="badge" id="dmBadge" style="display:none">!</span></div>
+        <div class="stab"        id="tabAgent" onclick="switchTab('agent')">AGENT <span class="badge" id="agentBadge" style="display:none">!</span></div>
+      </div>
+
+      <!-- Chat Panel -->
+      <div class="tab-panel active" id="panelChat">
+        <div id="chatLog"></div>
+        <div class="chat-input-row">
+          <input id="chatInput" maxlength="80" placeholder="Say to plaza..." autocomplete="off">
+          <button id="sendBtn" onclick="sendChat()">SEND</button>
+        </div>
+      </div>
+
+      <!-- DM Panel -->
+      <div class="tab-panel" id="panelDM">
+        <div class="dm-header">
+          <div class="dm-target-label">// DIRECT MESSAGE</div>
+          <div class="dm-target-name" id="dmTargetName">— click a character —</div>
+        </div>
+        <div id="dmLog">
+          <div class="dm-no-target">Click any character on the plaza canvas to start a private conversation.<br><br><span style="color:var(--purple)">NPC</span> and <span style="color:var(--agent)">AI Agents</span> reply with AI.</div>
+        </div>
+        <div class="dm-typing" id="dmTyping" style="display:none">AI is thinking...</div>
+        <div class="dm-input-row">
+          <input id="dmInput" maxlength="200" placeholder="Private message..." autocomplete="off" disabled>
+          <button id="dmSendBtn" onclick="sendDM()" disabled>SEND</button>
+        </div>
+      </div>
+
+      <!-- Agent Panel -->
+      <div class="tab-panel" id="panelAgent">
+        <div id="agentPanelContent">
+          <div class="no-agent-msg">No AI Agent active.<br><br>Deploy an agent from the character creation screen, or spawn one now.</div>
+          <button class="spawn-agent-btn" onclick="showSpawnDialog()">+ SPAWN AGENT NOW</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <span><span class="kbd">WASD</span>/<span class="kbd">↑↓←→</span> Move</span>
+    <span><span class="kbd">SPACE</span> Action</span>
+    <span><span class="kbd">T</span> Chat</span>
+    <span><span class="kbd">ENTER</span> Send</span>
+    <span style="color:var(--agent)">● Click = DM</span>
+    <span><span class="kbd">ESC</span> End conv</span>
+  </div>
+</div>
+
+<!-- Spawn dialog (shown when clicking spawn agent now) -->
+<div id="spawnDialog" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
+  <div style="background:var(--panel);border:2px solid rgba(136,221,255,0.4);padding:24px;width:380px;max-height:90vh;overflow-y:auto;">
+    <div style="font-family:'Silkscreen',monospace;font-size:12px;color:var(--agent);letter-spacing:2px;margin-bottom:14px;">🤖 SPAWN AI AGENT</div>
+    <div class="form-row">
+      <label class="form-label" style="color:var(--agent)">PERSONALITY</label>
+      <textarea class="form-textarea" id="dialogPersonality" placeholder="Agent personality..."></textarea>
+    </div>
+    <div class="form-row">
+      <label class="form-label" style="color:var(--agent)">TASK / TOPIC</label>
+      <textarea class="form-textarea" id="dialogTask" placeholder="What should your agent do or find out?"></textarea>
+    </div>
+    <button onclick="spawnAgentNow()" style="width:100%;background:rgba(136,221,255,0.15);border:1px solid rgba(136,221,255,0.5);color:var(--agent);font-family:'Silkscreen',monospace;font-size:10px;padding:10px;cursor:pointer;letter-spacing:2px;">DEPLOY AGENT</button>
+    <button onclick="document.getElementById('spawnDialog').style.display='none'" style="width:100%;margin-top:6px;background:none;border:1px solid var(--border);color:var(--muted);font-family:'Silkscreen',monospace;font-size:9px;padding:7px;cursor:pointer;">CANCEL</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CONSTANTS
+// ============================================================
+const FW=32,FH=32,WALK_FRAMES=6,SPEED=2.2,SCALE=3,MSG_TTL=7000;
+const DIR     = {down:0,left:18,up:12,right:6};
+const DIR_ACT = {down:0,left:18,up:12,right:6};
+const SKINS=[
+  {name:'Pale',row:0,hex:'#f7e0cc'},{name:'Fair',row:1,hex:'#e8c9a8'},
+  {name:'Warm',row:2,hex:'#d4a574'},{name:'Brown',row:3,hex:'#a0622a'},
+  {name:'Rose',row:4,hex:'#f0c8b0'},{name:'Dark',row:5,hex:'#7a4020'},
+];
+const HAIRS=[
+  {name:'Brown',row:0},{name:'White',row:1},{name:'Red',row:2},
+  {name:'Choc',row:3},{name:'Orange',row:4},{name:'Blond',row:5},
+  {name:'Black',row:6},{name:'Raven',row:7},{name:'None',row:-1},
+];
+
+// ============================================================
+// IMAGES
+// ============================================================
+const IMG_CHAR=new Image();IMG_CHAR.src='/static/assets/CharacterModel/CharacterModel.png';
+const IMG_HAIR=new Image();IMG_HAIR.src='/static/assets/Hair/Hairs.png';
+const IMG_SHADOW=new Image();IMG_SHADOW.src='/static/assets/CharacterModel/Shadow.png';
+const IMG_OUTFIT={};
+for(let i=1;i<=6;i++){IMG_OUTFIT[i]=new Image();IMG_OUTFIT[i].src='/static/assets/Outfits/Outfit'+i+'.png';}
+IMG_CHAR.addEventListener('load',updatePreview);
+IMG_HAIR.addEventListener('load',function(){updatePreview();rebuildHairThumbs();});
+for(let i=1;i<=6;i++)IMG_OUTFIT[i].addEventListener('load',function(){updatePreview();rebuildOutfitThumbs();});
+
+// ============================================================
+// LOGIN STATE
+// ============================================================
+const LS={gender:'male',skinIdx:0,hairIdx:0,outfitIdx:1};
+const AS={skinIdx:0,hairIdx:2,outfitIdx:2}; // agent appearance
+let myToken=null,myUsername=null;
+let myAgentToken=null,myAgentName=null;
+let pendingSummarys=[];
+
+function buildLoginUI(){
+  buildSwatches('skinSwatches',LS,'skinIdx',false);
+  buildSwatches('agentSkinSwatches',AS,'skinIdx',true);
+  buildHairOpts('hairSelector',LS,false);
+  buildHairOpts('agentHairSelector',AS,true);
+  buildOutfitOpts('outfitSelector',LS,false);
+  buildOutfitOpts('agentOutfitSelector',AS,true);
+}
+function buildSwatches(id,state,key,isAgent){
+  const g=document.getElementById(id);
+  SKINS.forEach(function(s,i){
+    const el=document.createElement('div');
+    el.className='swatch'+(i===state[key]?' active':'');
+    el.style.background=s.hex;el.title=s.name;
+    el.onclick=function(){
+      state[key]=i;
+      g.querySelectorAll('.swatch').forEach(function(e,j){e.classList.toggle('active',j===i);});
+      if(!isAgent)updatePreview();
+    };
+    g.appendChild(el);
+  });
+}
+function buildHairOpts(id,state,isAgent){
+  const g=document.getElementById(id);
+  HAIRS.forEach(function(h,i){
+    const el=document.createElement('div');
+    el.className='hair-opt'+(i===state.hairIdx?' active':'');
+    if(h.row<0){el.textContent='NONE';}
+    else{
+      const c=document.createElement('canvas');c.width=32;c.height=32;c.style.imageRendering='pixelated';
+      const cx=c.getContext('2d');cx.imageSmoothingEnabled=false;
+      function dh(){if(IMG_HAIR.complete&&IMG_HAIR.naturalWidth>0){cx.clearRect(0,0,32,32);cx.drawImage(IMG_HAIR,0,h.row*FH,FW,FH,0,0,32,32);}}
+      dh();IMG_HAIR.addEventListener('load',dh);el.appendChild(c);
+    }
+    el.onclick=function(){
+      state.hairIdx=i;
+      g.querySelectorAll('.hair-opt').forEach(function(e,j){e.classList.toggle('active',j===i);});
+      if(!isAgent)updatePreview();
+    };
+    g.appendChild(el);
+  });
+}
+function buildOutfitOpts(id,state,isAgent){
+  const g=document.getElementById(id);
+  for(let i=1;i<=6;i++){
+    (function(idx){
+      const el=document.createElement('div');
+      el.className='outfit-opt'+(idx===state.outfitIdx?' active':'');
+      const c=document.createElement('canvas');c.width=32;c.height=32;c.style.imageRendering='pixelated';
+      const cx=c.getContext('2d');cx.imageSmoothingEnabled=false;
+      const img=IMG_OUTFIT[idx];
+      function draw(){if(img.complete&&img.naturalWidth>0){cx.clearRect(0,0,32,32);cx.drawImage(img,0,0,FW,FH,0,0,32,32);}}
+      draw();img.addEventListener('load',draw);
+      el.appendChild(c);el.appendChild(document.createTextNode('#'+idx));
+      el.onclick=function(){
+        state.outfitIdx=idx;
+        g.querySelectorAll('.outfit-opt').forEach(function(e,j){e.classList.toggle('active',j===idx-1);});
+        if(!isAgent)updatePreview();
+      };
+      g.appendChild(el);
+    })(i);
+  }
+}
+function rebuildHairThumbs(){}   // handled by addEventListener
+function rebuildOutfitThumbs(){} // handled by addEventListener
+
+function setGender(g){
+  LS.gender=g;
+  document.querySelectorAll('.gender-btn').forEach(function(el){el.classList.toggle('active',el.dataset.g===g);});
+}
+function toggleAgentFields(){
+  const on=document.getElementById('agentToggle').checked;
+  document.getElementById('agentFields').classList.toggle('visible',on);
+}
+function updatePreview(){
+  const c=document.getElementById('previewCanvas');
+  const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,96,96);
+  if(IMG_CHAR.complete&&IMG_CHAR.naturalWidth>0)
+    ctx.drawImage(IMG_CHAR,0,SKINS[LS.skinIdx].row*FH,FW,FH,0,0,96,96);
+  const oi=IMG_OUTFIT[LS.outfitIdx];
+  if(oi&&oi.complete&&oi.naturalWidth>0)ctx.drawImage(oi,0,0,FW,FH,0,0,96,96);
+  const hc=HAIRS[LS.hairIdx];
+  if(hc.row>=0&&IMG_HAIR.complete&&IMG_HAIR.naturalWidth>0)
+    ctx.drawImage(IMG_HAIR,0,hc.row*FH,FW,FH,0,0,96,96);
+}
+
+async function doLogin(){
+  const name=document.getElementById('nameInput').value.trim();
+  const errEl=document.getElementById('errMsg');errEl.textContent='';
+  if(!name){errEl.textContent='Please enter a name.';return;}
+  const btn=document.getElementById('enterBtn');btn.disabled=true;btn.textContent='CONNECTING...';
+  try{
+    const res=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:name,gender:LS.gender,skinIdx:LS.skinIdx,hairIdx:LS.hairIdx,outfitIdx:LS.outfitIdx})});
+    const data=await res.json();
+    if(!res.ok){errEl.textContent=data.detail||'Error';btn.disabled=false;btn.textContent='ENTER PLAZA';return;}
+    myToken=data.token;myUsername=data.username;
+
+    // Check if user wants an agent
+    if(document.getElementById('agentToggle').checked){
+      const pers=document.getElementById('agentPersonality').value.trim();
+      const task=document.getElementById('agentTask').value.trim();
+      if(pers&&task){
+        // Store pending agent spawn - will fire after WS connects
+        window._pendingAgent={personality:pers,task:task,skinIdx:AS.skinIdx,hairIdx:AS.hairIdx,outfitIdx:AS.outfitIdx};
+      }
+    }
+    enterPlaza();
+  }catch(e){errEl.textContent='Server error.';btn.disabled=false;btn.textContent='ENTER PLAZA';}
+}
+
+async function doLogout(){
+  if(myAgentToken){await fetch('/api/agent/'+myToken,{method:'DELETE'}).catch(function(){});}
+  if(ws)ws.close();
+  if(myToken)await fetch('/api/logout/'+myToken,{method:'DELETE'}).catch(function(){});
+  myToken=null;myUsername=null;myAgentToken=null;myAgentName=null;otherPlayers={};
+  cancelAnimationFrame(rafId);rafId=null;
+  document.getElementById('plazaScreen').classList.remove('active');
+  document.getElementById('loginScreen').classList.add('active');
+  document.getElementById('enterBtn').disabled=false;document.getElementById('enterBtn').textContent='ENTER PLAZA';
+  me.x=0;me.y=0;
+}
+
+// ============================================================
+// AGENT SPAWN
+// ============================================================
+function showSpawnDialog(){
+  document.getElementById('spawnDialog').style.display='flex';
+}
+async function spawnAgentNow(){
+  const pers=document.getElementById('dialogPersonality').value.trim();
+  const task=document.getElementById('dialogTask').value.trim();
+  if(!pers||!task){alert('Please fill personality and task.');return;}
+  document.getElementById('spawnDialog').style.display='none';
+  await spawnAgent(pers,task,AS.skinIdx,AS.hairIdx,AS.outfitIdx);
+}
+async function spawnAgent(personality,task,skinIdx,hairIdx,outfitIdx){
+  if(!myToken)return;
+  try{
+    const res=await fetch('/api/agent/spawn',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({userToken:myToken,personality,task,skinIdx,hairIdx,outfitIdx})});
+    const data=await res.json();
+    myAgentToken=data.agentToken;myAgentName=data.agentName;
+    updateAgentPanel();
+    switchTab('agent');
+    document.getElementById('agentHeaderBtn').style.display='';
+    document.getElementById('agentHeaderBtn').classList.add('active');
+    addSystemMsg('Agent '+myAgentName+' deployed to the plaza!');
+  }catch(e){console.error('Agent spawn error',e);}
+}
+async function recallAgent(){
+  if(!myToken||!myAgentToken)return;
+  await fetch('/api/agent/'+myToken,{method:'DELETE'}).catch(function(){});
+  myAgentToken=null;myAgentName=null;
+  updateAgentPanel();
+  document.getElementById('agentHeaderBtn').style.display='none';
+  addSystemMsg('Agent recalled.');
+}
+function updateAgentPanel(){
+  const box=document.getElementById('agentPanelContent');
+  if(!myAgentToken||!myAgentName){
+    box.innerHTML='<div class="no-agent-msg">No AI Agent active.<br><br>Deploy an agent to represent you in the plaza while you watch.</div>'
+      +'<button class="spawn-agent-btn" onclick="showSpawnDialog()">+ SPAWN AGENT NOW</button>';
+  } else {
+    const ag=otherPlayers[myAgentToken]||{};
+    box.innerHTML=
+      '<div class="agent-status-box">'
+      +'<div class="agent-status-title">🤖 ACTIVE AGENT</div>'
+      +'<div class="agent-info"><b>Name:</b> '+esc(myAgentName)+'<br>'
+      +'<b>Status:</b> <span style="color:var(--teal)">Roaming plaza</span><br>'
+      +'<b>Task:</b> '+esc(ag.agentTask||'...')+'</div>'
+      +'</div>'
+      +'<div id="agentSummaryArea" class="agent-summary-box" style="display:none">'
+      +'<div class="agent-summary-title">LATEST REPORT</div>'
+      +'<div class="agent-summary-text" id="agentSummaryText"></div>'
+      +'</div>'
+      +'<button class="agent-recall-btn" onclick="recallAgent()">✕ RECALL AGENT</button>';
+  }
+}
+
+// ============================================================
+// PLAZA STATE
+// ============================================================
+let ws=null,rafId=null;
+let me={x:0,y:0,dir:'down',anim:0,attacking:false,attackTimer:0,message:'',msgTs:0};
+let otherPlayers={};
+let keys={},frameCtr=0;
+const FRAME_DUR=1000/8;
+let dmTarget=null,dmUnread=false;
+
+// ── Conversation lock state ──────────────────────────────────────────────────
+let convLock = null;         // {token, username, isNPC, isAgent} or null
+let convWalkInterval = null; // setInterval for walking player toward target
+const CONV_CLOSE_DIST = 58;  // pixels — stop walking when this close
+let posTick=0;
+
+// ============================================================
+// CANVAS
+// ============================================================
+const canvas=document.getElementById('plazaCanvas');
+const ctx=canvas.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+function resizePlaza(){
+  const wrap=document.getElementById('canvasWrap');
+  const rect=wrap.getBoundingClientRect();
+  const W=Math.floor(rect.width)||wrap.offsetWidth||800;
+  const H=Math.floor(rect.height)||wrap.offsetHeight||500;
+  if(W<10||H<10)return false;
+  canvas.width=W;canvas.height=H;ctx.imageSmoothingEnabled=false;return true;
+}
+
+// ============================================================
+// CLICK / HOVER DETECTION
+// ============================================================
+const canvasWrap=document.getElementById('canvasWrap');
+const tooltip=document.getElementById('canvasTooltip');
+function getAllPlayers(){
+  const all=[{...me,token:'self',username:myUsername,skinIdx:LS.skinIdx,hairIdx:LS.hairIdx,outfitIdx:LS.outfitIdx,isSelf:true,isNPC:false,isAgent:false}];
+  for(const tok in otherPlayers)all.push({...otherPlayers[tok],token:tok,isSelf:false});
+  return all;
+}
+function hitTest(mx,my){
+  const all=getAllPlayers();
+  const dw=FW*SCALE,dh=FH*SCALE;
+  for(let i=all.length-1;i>=0;i--){
+    const p=all[i];
+    if(mx>=p.x-dw/2&&mx<=p.x+dw/2&&my>=p.y-dh/2&&my<=p.y+dh/2)return p;
+  }
+  return null;
+}
+canvas.addEventListener('mousemove',function(e){
+  const r=canvas.getBoundingClientRect();
+  const hit=hitTest(e.clientX-r.left,e.clientY-r.top);
+  if(hit&&!hit.isSelf){
+    canvasWrap.classList.add('clickable');
+    tooltip.style.display='block';
+    tooltip.style.left=(e.clientX-r.left+12)+'px';
+    tooltip.style.top=(e.clientY-r.top-30)+'px';
+    document.getElementById('ttName').textContent=hit.username;
+    document.getElementById('ttHint').textContent=hit.isNPC?'Click to DM [AI]':hit.isAgent?'Click to DM [Agent]':'Click to DM';
+  } else {
+    canvasWrap.classList.remove('clickable');tooltip.style.display='none';
+  }
+});
+canvas.addEventListener('click',function(e){
+  const r=canvas.getBoundingClientRect();
+  const hit=hitTest(e.clientX-r.left,e.clientY-r.top);
+  if(hit&&!hit.isSelf)openDMById(hit.token);
+});
+canvas.addEventListener('mouseleave',function(){canvasWrap.classList.remove('clickable');tooltip.style.display='none';});
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(tab){
+  var TAB_IDS   = {chat:'tabChat',   dm:'tabDM',   agent:'tabAgent'};
+  var PANEL_IDS = {chat:'panelChat', dm:'panelDM', agent:'panelAgent'};
+  ['chat','dm','agent'].forEach(function(t){
+    var tel = document.getElementById(TAB_IDS[t]);
+    var pel = document.getElementById(PANEL_IDS[t]);
+    if(tel) tel.classList.toggle('active', t===tab);
+    if(pel) pel.classList.toggle('active', t===tab);
+  });
+  if(tab==='dm'){dmUnread=false;var b=document.getElementById('dmBadge');if(b)b.style.display='none';}
+  if(tab==='agent'){var b=document.getElementById('agentBadge');if(b)b.style.display='none';}
+  // Leaving DM tab ends conversation
+  if(tab!=='dm' && convLock) endConversation(true);
+}
+
+// ============================================================
+// DM
+// ============================================================
+function openDMById(token){
+  const p=otherPlayers[token];
+  if(!p)return;
+  openDM(token,p.username,p.isNPC||false,p.isAgent||false);
+}
+
+function openDM(token,username,isNPC,isAgent){
+  dmTarget={token,username,isNPC,isAgent};
+  document.getElementById('dmTargetName').textContent=username+(isNPC?' [AI NPC]':isAgent?' [AI Agent]':'');
+  document.getElementById('dmInput').disabled=false;
+  document.getElementById('dmSendBtn').disabled=false;
+  document.getElementById('dmInput').placeholder='Message '+username+'...';
+  loadDMHistory(token);
+  switchTab('dm');
+  // Start conversation lock — walk both toward each other
+  startConversation(token, username, isNPC, isAgent);
+}
+
+async function startConversation(token, username, isNPC, isAgent){
+  // Don't double-lock
+  if(convLock && convLock.token === token) return;
+  // End any existing conv first
+  if(convLock) await endConversation(false);
+
+  convLock = {token, username, isNPC, isAgent};
+
+  // Show status bar
+  document.getElementById('convStatusName').textContent = username;
+  document.getElementById('convStatus').classList.add('visible');
+
+  // Tell server to walk NPC/other player toward us
+  if(isNPC || isAgent){
+    try{
+      await fetch('/api/conv/start',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({userToken:myToken, npcToken:token})});
+    }catch(e){}
+  }
+
+  // Walk our player toward the target
+  startWalkingToTarget(token);
+}
+
+function startWalkingToTarget(targetToken){
+  if(convWalkInterval) clearInterval(convWalkInterval);
+  convWalkInterval = setInterval(function(){
+    if(!convLock || convLock.token !== targetToken){
+      clearInterval(convWalkInterval); convWalkInterval = null; return;
+    }
+    // Get target position
+    const target = targetToken === 'self' ? me : otherPlayers[targetToken];
+    if(!target){ clearInterval(convWalkInterval); convWalkInterval = null; return; }
+
+    const tx = target.x;
+    const ty = target.y;
+    const dist = Math.sqrt((me.x-tx)**2 + (me.y-ty)**2);
+
+    if(dist <= CONV_CLOSE_DIST){
+      // Arrived — face the target and stop walking
+      clearInterval(convWalkInterval); convWalkInterval = null;
+      me.dir = tx > me.x ? 'right' : 'left';
+      me.anim = 0;
+      return;
+    }
+
+    // Step toward target
+    const speed = 2.5;
+    const angle = Math.atan2(ty - me.y, tx - me.x);
+    me.x += Math.cos(angle) * speed;
+    me.y += Math.sin(angle) * speed;
+    me.dir = Math.abs(Math.cos(angle)) >= Math.abs(Math.sin(angle))
+      ? (Math.cos(angle) > 0 ? 'right' : 'left')
+      : (Math.sin(angle) > 0 ? 'down' : 'up');
+  }, 40);  // ~25fps walk update
+}
+
+async function endConversation(doFetch){
+  if(doFetch === undefined) doFetch = true;
+  if(!convLock) return;
+  const token = convLock.token;
+  const wasNPC = convLock.isNPC || convLock.isAgent;
+  convLock = null;
+
+  // Stop walking
+  if(convWalkInterval){ clearInterval(convWalkInterval); convWalkInterval = null; }
+
+  // Hide status bar
+  document.getElementById('convStatus').classList.remove('visible');
+
+  // Notify server to release NPC
+  if(doFetch && wasNPC){
+    try{
+      await fetch('/api/conv/end',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({userToken:myToken, npcToken:token})});
+    }catch(e){}
+  }
+}
+async function loadDMHistory(targetToken){
+  const log=document.getElementById('dmLog');log.innerHTML='';
+  try{
+    const data=await fetch('/api/dm/'+myToken+'/'+targetToken).then(function(r){return r.json();});
+    (data.history||[]).forEach(function(m){appendDMMsg(m.sender,m.text,m.senderToken===myToken);});
+  }catch(e){}
+}
+function appendDMMsg(sender,text,isMe){
+  const log=document.getElementById('dmLog');
+  const el=document.createElement('div');
+  el.className='dm-msg '+(isMe?'from-me':'from-other');
+  el.innerHTML='<div class="dm-who">'+esc(sender)+'</div>'+esc(text);
+  log.appendChild(el);log.scrollTop=log.scrollHeight;
+}
+async function sendDM(){
+  if(!dmTarget)return;
+  const inp=document.getElementById('dmInput');
+  const text=inp.value.trim();if(!text)return;
+  inp.value='';inp.disabled=true;document.getElementById('dmSendBtn').disabled=true;
+  appendDMMsg(myUsername,text,true);
+  if(dmTarget.isNPC||dmTarget.isAgent){
+    document.getElementById('dmTyping').style.display='block';
+    document.getElementById('npcLoading').classList.add('visible');
+    try{
+      const res=await fetch('/api/dm/npc',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({userToken:myToken,npcToken:dmTarget.token,text:text})});
+      const data=await res.json();
+      if(data.reply)appendDMMsg(data.npcName||dmTarget.username,data.reply,false);
+    }catch(e){appendDMMsg('SYSTEM','[AI error - is Ollama running?]',false);}
+    document.getElementById('dmTyping').style.display='none';
+    document.getElementById('npcLoading').classList.remove('visible');
+  } else {
+    if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'dm',toToken:dmTarget.token,text:text}));
+  }
+  inp.disabled=false;document.getElementById('dmSendBtn').disabled=false;inp.focus();
+}
+
+// ============================================================
+// WEBSOCKET
+// ============================================================
+const chatInput=document.getElementById('chatInput');
+const dmInput=document.getElementById('dmInput');
+
+function connectWS(){
+  const proto=location.protocol==='https:'?'wss':'ws';
+  ws=new WebSocket(proto+'://'+location.host+'/ws/'+myToken);
+  ws.onopen=async function(){
+    addSystemMsg('Connected to Central Plaza — 6 AI characters active');
+    try{
+      const snap=await fetch('/api/snapshot').then(function(r){return r.json();});
+      for(const tok in snap.users){
+        if(tok===myToken)continue;
+        otherPlayers[tok]=Object.assign({},snap.users[tok],{msgTs:0,message:''});
+      }
+      updatePlayersList();
+    }catch(e){}
+
+    // Spawn pending agent if requested at login
+    if(window._pendingAgent){
+      const pa=window._pendingAgent;window._pendingAgent=null;
+      await asyncDelay(2000);
+      await spawnAgent(pa.personality,pa.task,pa.skinIdx,pa.hairIdx,pa.outfitIdx);
+    }
+  };
+  ws.onmessage=function(e){
+    const msg=JSON.parse(e.data);
+    const isNPC=function(tok){return otherPlayers[tok]&&otherPlayers[tok].isNPC;};
+    const isAgent=function(tok){return otherPlayers[tok]&&otherPlayers[tok].isAgent;};
+
+    if(msg.type==='join'&&msg.token!==myToken){
+      otherPlayers[msg.token]=Object.assign({},msg.user,{msgTs:0,message:''});
+      const label=msg.user.isNPC?'[AI] ':msg.user.isAgent?'[Agent] ':'';
+      addSystemMsg(label+msg.user.username+' entered the plaza');
+      updatePlayersList();
+      if(msg.token===myAgentToken)updateAgentPanel();
+    } else if(msg.type==='leave'){
+      if(otherPlayers[msg.token]){
+        addSystemMsg(otherPlayers[msg.token].username+' left');
+        if(msg.token===myAgentToken){myAgentToken=null;myAgentName=null;updateAgentPanel();}
+        delete otherPlayers[msg.token];
+        updatePlayersList();
+      }
+    } else if(msg.type==='move'&&otherPlayers[msg.token]){
+      const p=otherPlayers[msg.token];
+      p.x=msg.x;p.y=msg.y;p.dir=msg.dir;p.anim=msg.anim;p.attacking=msg.attacking;
+    } else if(msg.type==='chat'){
+      const tok=msg.token;
+      const npc=isNPC(tok),agent=isAgent(tok);
+      if(tok===myToken){
+        me.message=msg.text;me.msgTs=performance.now();
+        addChatMsg(myUsername,msg.text,true,false,false);
+      } else if(otherPlayers[tok]){
+        otherPlayers[tok].message=msg.text;
+        otherPlayers[tok].msgTs=performance.now();
+        addChatMsg(otherPlayers[tok].username,msg.text,false,npc,agent);
+      }
+    } else if(msg.type==='dm'){
+      const from=otherPlayers[msg.fromToken];
+      const fromName=from?from.username:'???';
+      if(dmTarget&&dmTarget.token===msg.fromToken){
+        appendDMMsg(fromName,msg.text,false);
+      } else {
+        dmUnread=true;document.getElementById('dmBadge').style.display='';
+        addSystemMsg('[DM from '+fromName+'] '+msg.text.substring(0,40)+'...');
+      }
+    } else if(msg.type==='npc_bubble'){
+      // DM reply bubble — show on NPC sprite for all watchers, but NOT in plaza chat
+      const tok=msg.token;
+      if(tok===myToken){
+        me.message=msg.text; me.msgTs=performance.now();
+      } else if(otherPlayers[tok]){
+        otherPlayers[tok].message=msg.text;
+        otherPlayers[tok].msgTs=performance.now();
+      }
+      // No addChatMsg call here — stays out of plaza log
+    } else if(msg.type==='conv_start'){
+      // Another player started a conversation — animate NPC approach for all watchers
+      // (NPC movement comes via regular 'move' msgs, this is just for visual ring)
+      if(otherPlayers[msg.tokenA]) otherPlayers[msg.tokenA]._inConv = msg.tokenB;
+      if(otherPlayers[msg.tokenB]) otherPlayers[msg.tokenB]._inConv = msg.tokenA;
+    } else if(msg.type==='conv_end'){
+      if(otherPlayers[msg.tokenA]) delete otherPlayers[msg.tokenA]._inConv;
+      if(otherPlayers[msg.tokenB]) delete otherPlayers[msg.tokenB]._inConv;
+    } else if(msg.type==='agent_summary'){
+      // Agent finished its task
+      showAgentSummary(msg.agentName,msg.summary);
+      document.getElementById('agentBadge').style.display='';
+      const area=document.getElementById('agentSummaryArea');
+      if(area){area.style.display='';document.getElementById('agentSummaryText').textContent=msg.summary;}
+    }
+  };
+  ws.onclose=function(){addSystemMsg('Disconnected.');};
+}
+
+function showAgentSummary(agentName,summary){
+  document.getElementById('agentNotifText').textContent=summary;
+  document.getElementById('agentNotif').classList.add('visible');
+  setTimeout(function(){document.getElementById('agentNotif').classList.remove('visible');},15000);
+}
+
+function asyncDelay(ms){return new Promise(function(r){setTimeout(r,ms);});}
+
+function maybeSendPos(){
+  const p={x:~~me.x,y:~~me.y,dir:me.dir,anim:me.anim,attacking:me.attacking};
+  if(p.x===(maybeSendPos._last||{}).x&&p.y===(maybeSendPos._last||{}).y&&
+     p.dir===(maybeSendPos._last||{}).dir&&p.anim===(maybeSendPos._last||{}).anim&&
+     p.attacking===(maybeSendPos._last||{}).attacking)return;
+  maybeSendPos._last={...p};
+  if(ws&&ws.readyState===1)ws.send(JSON.stringify(Object.assign({type:'move'},p)));
+}
+
+function sendChat(){
+  const text=chatInput.value.trim();if(!text||!ws||ws.readyState!==1)return;
+  ws.send(JSON.stringify({type:'chat',text:text}));chatInput.value='';
+}
+
+// ============================================================
+// CHAT UI
+// ============================================================
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function addSystemMsg(t){
+  const log=document.getElementById('chatLog');
+  const el=document.createElement('div');el.className='chat-msg system';
+  el.innerHTML='<span class="who">SYS</span>'+esc(t);
+  log.appendChild(el);log.scrollTop=log.scrollHeight;
+}
+function addChatMsg(who,text,isMe,isNPC,isAgent){
+  const log=document.getElementById('chatLog');
+  const el=document.createElement('div');
+  el.className='chat-msg'+(isMe?' mine':isNPC?' npc-msg':isAgent?' agent-msg':'');
+  const color=isMe?'var(--blue)':isNPC?'var(--purple)':isAgent?'var(--agent)':'var(--accent)';
+  el.innerHTML='<span class="who" style="color:'+color+'">'+esc(who)+(isNPC?' [AI]':isAgent?' [Agent]':'')+'</span>'+renderMentions(esc(text));
+  log.appendChild(el);log.scrollTop=log.scrollHeight;
+}
+
+function renderMentions(text){
+  // Highlight @Name mentions with a colored chip
+  return text.replace(/@(\S+)/g, function(match, name){
+    var color = name.toLowerCase()==='all' ? 'var(--muted)' : 'var(--accent)';
+    return '<span style="color:'+color+';background:rgba(247,201,72,0.12);padding:0 3px;border-radius:2px;font-weight:bold;">@'+esc(name)+'</span>';
+  });
+}
+function updatePlayersList(){
+  const all=[{username:myUsername,isMe:true,isNPC:false,isAgent:false,token:'self',npcColor:null}];
+  for(const tok in otherPlayers)all.push({...otherPlayers[tok],token:tok,isMe:false});
+  const el=document.getElementById('playersList');
+  el.innerHTML=all.map(function(p){
+    const color=p.isNPC?(p.npcColor||'var(--purple)'):p.isAgent?'var(--agent)':p.isMe?'var(--accent)':'var(--teal)';
+    const tag=p.isNPC?'<span class="npc-tag">NPC</span>':p.isAgent?'<span class="agent-tag">AI</span>':'';
+    const click=p.isMe?'':'onclick="openDMById(\''+p.token+'\')"';
+    return '<div class="player-entry'+(p.isMe?'':' clickable')+'" '+click+'>'
+      +'<div class="player-dot" style="background:'+color+'"></div>'
+      +'<span class="player-name">'+esc(p.username)+'</span>'
+      +tag+'</div>';
+  }).join('');
+  const npcCount=all.filter(function(p){return p.isNPC;}).length;
+  const agentCount=all.filter(function(p){return p.isAgent;}).length;
+  document.getElementById('onlineCount').textContent=
+    all.length+' online ('+npcCount+' NPC'+(agentCount?' / '+agentCount+' agent':'')+')';
+}
+
+// ============================================================
+// GAME LOOP
+// ============================================================
+let lastTs=0;
+function gameLoop(ts){
+  const dt=ts-lastTs;lastTs=ts;
+  update(dt,ts);drawScene(ts);
+  posTick+=dt;if(posTick>50){maybeSendPos();posTick=0;}
+  rafId=requestAnimationFrame(gameLoop);
+}
+function update(dt,ts){
+  const typing = document.activeElement===chatInput||document.activeElement===dmInput;
+  let moving = false;
+
+  // Block WASD movement while locked in conversation (auto-walk handles it)
+  // But allow if convWalkInterval is null (already arrived)
+  if(!typing && !convLock){
+    if(keys['arrowup']   ||keys['w']){me.y-=SPEED;me.dir='up';moving=true;}
+    if(keys['arrowdown'] ||keys['s']){me.y+=SPEED;me.dir='down';moving=true;}
+    if(keys['arrowleft'] ||keys['a']){me.x-=SPEED;me.dir='left';moving=true;}
+    if(keys['arrowright']||keys['d']){me.x+=SPEED;me.dir='right';moving=true;}
+  } else if(!typing && convLock && !convWalkInterval){
+    // Arrived at conversation — allow small nudge with arrow keys only
+    if(keys['arrowup'])   {me.y-=0.5;moving=true;}
+    if(keys['arrowdown']) {me.y+=0.5;moving=true;}
+    if(keys['arrowleft']) {me.x-=0.5;moving=true;}
+    if(keys['arrowright']){me.x+=0.5;moving=true;}
+  }
+
+  const hw=FW*SCALE/2,hh=FH*SCALE/2;
+  me.x=Math.max(hw,Math.min(canvas.width-hw,me.x));
+  me.y=Math.max(hh,Math.min(canvas.height-hh,me.y));
+
+  // Walking toward conv target counts as moving for animation
+  if(convWalkInterval) moving = true;
+
+  if(keys[' ']&&!typing&&!me.attacking&&!convLock){
+    me.attacking=true;me.attackTimer=400;me.anim=0;
+  }
+  if(me.attacking){me.attackTimer-=dt;if(me.attackTimer<=0){me.attacking=false;me.anim=0;}}
+
+  frameCtr+=dt;
+  if(frameCtr>=FRAME_DUR){
+    frameCtr-=FRAME_DUR;
+    if(moving||me.attacking)me.anim=(me.anim+1)%WALK_FRAMES;
+    else me.anim=~~(ts/500)%2;
+  }
+}
+
+// ============================================================
+// DRAWING
+// ============================================================
+function drawScene(ts){
+  if(canvas.width<10||canvas.height<10)return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawBg();
+  const all=[
+    {x:me.x,y:me.y,dir:me.dir,anim:me.anim,attacking:me.attacking,
+     username:myUsername,skinIdx:LS.skinIdx,hairIdx:LS.hairIdx,outfitIdx:LS.outfitIdx,
+     message:performance.now()-me.msgTs<MSG_TTL?me.message:'',msgTs:me.msgTs,
+     isSelf:true,isNPC:false,isAgent:false,npcColor:null,token:'self'}
+  ];
+  for(const tok in otherPlayers){
+    const p=otherPlayers[tok];
+    all.push(Object.assign({},p,{token:tok,isSelf:false,
+      message:p.msgTs&&performance.now()-p.msgTs<MSG_TTL?p.message:''}));
+  }
+  all.sort(function(a,b){return a.y-b.y;});
+  all.forEach(function(p){drawPlayer(p,ts);});
+}
+
+function drawBg(){
+  const g=ctx.createLinearGradient(0,0,0,canvas.height);
+  g.addColorStop(0,'#06061a');g.addColorStop(0.55,'#0d1125');g.addColorStop(1,'#161c38');
+  ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='rgba(255,255,255,0.5)';
+  [[.08,.04],[.22,.10],[.38,.02],[.55,.07],[.72,.13],[.87,.03],
+   [.13,.17],[.48,.19],[.66,.23],[.31,.21],[.92,.16],[.04,.27]]
+  .forEach(function(p){ctx.fillRect(~~(p[0]*canvas.width),~~(p[1]*canvas.height),2,2);});
+  [[0,.42,.09],[.06,.32,.09],[.13,.47,.07],[.18,.36,.08],
+   [.24,.52,.06],[.28,.40,.07],[.79,.43,.07],[.85,.30,.08],
+   [.91,.46,.06],[.95,.35,.05]]
+  .forEach(function(b){
+    const x=~~(b[0]*canvas.width),y=~~(b[1]*canvas.height),w=~~(b[2]*canvas.width),h=canvas.height-y;
+    ctx.fillStyle='#0d0d1e';ctx.fillRect(x,y,w,h);
+    for(let wx=x+3;wx<x+w-3;wx+=8)for(let wy=y+5;wy<y+h-5;wy+=10){
+      const on=(wx*13+wy*7+~~(Date.now()/4000))%11>4;
+      ctx.fillStyle=on?'rgba(247,201,72,0.18)':'rgba(30,30,60,0.3)';ctx.fillRect(wx,wy,4,5);
+    }
+  });
+  const gY=canvas.height*0.62;
+  const gg=ctx.createLinearGradient(0,gY,0,canvas.height);
+  gg.addColorStop(0,'#11132a');gg.addColorStop(1,'#191f3e');
+  ctx.fillStyle=gg;ctx.fillRect(0,gY,canvas.width,canvas.height-gY);
+  const ng=ctx.createLinearGradient(0,0,canvas.width,0);
+  ng.addColorStop(0,'transparent');ng.addColorStop(.25,'rgba(92,224,176,0.45)');
+  ng.addColorStop(.75,'rgba(247,201,72,0.28)');ng.addColorStop(1,'transparent');
+  ctx.fillStyle=ng;ctx.fillRect(0,gY-1,canvas.width,2);
+  ctx.strokeStyle='rgba(92,224,176,0.07)';ctx.lineWidth=1;
+  for(let gx=0;gx<canvas.width;gx+=48){
+    ctx.beginPath();ctx.moveTo(gx,gY);ctx.lineTo(canvas.width/2,canvas.height);ctx.stroke();
+  }
+}
+
+function drawPlayer(p,ts){
+  const isNPC=p.isNPC||false,isAgent=p.isAgent||false;
+  const dirCols=p.attacking?DIR_ACT:DIR;
+  const col=(dirCols[p.dir]||0)+(p.anim||0);
+  const sx=col*FW,sy=(SKINS[p.skinIdx]||SKINS[0]).row*FH;
+  const dw=FW*SCALE,dh=FH*SCALE,dx=~~(p.x-dw/2),dy=~~(p.y-dh/2);
+
+  // Conversation ring — drawn for any character in an active conv
+  const myInConv = p.isSelf && convLock;
+  const otherInConv = !p.isSelf && p._inConv;
+  if(myInConv || otherInConv){
+    ctx.save();
+    const pulse = 0.5 + 0.5 * Math.sin(ts / 250);
+    ctx.globalAlpha = 0.25 + 0.15 * pulse;
+    ctx.strokeStyle = p.isSelf ? '#f7c948' : (p.npcColor || '#5ce0b0');
+    ctx.lineWidth = 2 + pulse;
+    ctx.setLineDash([4, 4]);
+    ctx.lineDashOffset = -ts / 40;
+    ctx.beginPath();
+    ctx.ellipse(~~p.x, ~~(p.y + dh * 0.1), dw * 0.55, dh * 0.60, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // Aura for NPCs and Agents
+  if(isNPC||isAgent){
+    const auraColor=isAgent?'#88ddff':(p.npcColor||'#9966cc');
+    ctx.save();
+    ctx.globalAlpha=0.10+0.04*Math.sin(ts/700);
+    ctx.shadowColor=auraColor;ctx.shadowBlur=22;
+    ctx.fillStyle=auraColor;
+    ctx.beginPath();ctx.ellipse(~~p.x,~~(p.y+dh*0.38),dw*0.38,dh*0.1,0,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+
+  if(IMG_SHADOW.complete&&IMG_SHADOW.naturalWidth>0){
+    ctx.globalAlpha=0.35;
+    ctx.drawImage(IMG_SHADOW,dx+dw*0.2,dy+dh*0.82,dw*0.6,dh*0.16);ctx.globalAlpha=1;
+  }
+  if(IMG_CHAR.complete&&IMG_CHAR.naturalWidth>0)
+    ctx.drawImage(IMG_CHAR,sx,sy,FW,FH,dx,dy,dw,dh);
+  const oi=IMG_OUTFIT[p.outfitIdx];
+  if(oi&&oi.complete&&oi.naturalWidth>0)ctx.drawImage(oi,sx,0,FW,FH,dx,dy,dw,dh);
+  const hc=HAIRS[p.hairIdx]||HAIRS[0];
+  if(hc.row>=0&&IMG_HAIR.complete&&IMG_HAIR.naturalWidth>0)
+    ctx.drawImage(IMG_HAIR,sx,hc.row*FH,FW,FH,dx,dy,dw,dh);
+
+  // Name label
+  const nameY=dy-6;
+  ctx.font='bold 11px "Space Mono",monospace';
+  const tw=ctx.measureText(p.username).width;
+  const lx=~~(p.x-tw/2-5),lw=tw+10;
+  const labelColor=p.isSelf?'rgba(247,201,72,0.7)':isAgent?'rgba(136,221,255,0.8)':isNPC?(p.npcColor||'rgba(153,102,204,0.8)'):'rgba(92,224,176,0.5)';
+  const labelBg=p.isSelf?'rgba(247,201,72,0.15)':isAgent?'rgba(136,221,255,0.10)':isNPC?'rgba(30,15,50,0.88)':'rgba(18,18,30,0.85)';
+  ctx.fillStyle=labelBg;ctx.strokeStyle=labelColor;ctx.lineWidth=1;
+  roundRect(ctx,lx,nameY-13,lw,16,3);ctx.fill();ctx.stroke();
+  ctx.fillStyle=p.isSelf?'#f7c948':isAgent?'#88ddff':isNPC?(p.npcColor||'#cc99ff'):'#e4e4f0';
+  ctx.fillText(p.username,~~(p.x-tw/2),nameY);
+
+  // Badge
+  if(isNPC||isAgent){
+    const badge=isAgent?'BOT':'AI';
+    const bcolor=isAgent?'#88ddff':(p.npcColor||'#9966cc');
+    ctx.font='bold 8px "Silkscreen",monospace';
+    const bw=26,bh=10,bx=~~(p.x+tw/2+8),by=nameY-12;
+    ctx.fillStyle='rgba(0,0,0,0.3)';ctx.strokeStyle=bcolor;ctx.lineWidth=0.8;
+    roundRect(ctx,bx,by,bw,bh,2);ctx.fill();ctx.stroke();
+    ctx.fillStyle=bcolor;ctx.fillText(badge,bx+4,by+8);
+  }
+
+  // Bubble
+  if(p.message){
+    const age=performance.now()-(p.isSelf?me.msgTs:(p.msgTs||0));
+    const alpha=age>MSG_TTL-1200?1-(age-(MSG_TTL-1200))/1200:1;
+    if(alpha>0)drawBubble(p.x,nameY-18,p.message,alpha,p.isSelf,isNPC,isAgent,p.npcColor);
+  }
+}
+
+function drawBubble(cx,tipY,text,alpha,isSelf,isNPC,isAgent,npcColor){
+  ctx.save();ctx.globalAlpha=alpha;
+  ctx.font='10px "Space Mono",monospace';
+  const maxW=190;
+  const words=text.split(' ');const lines=[];let cur='';
+  for(let i=0;i<words.length;i++){
+    const t=cur?cur+' '+words[i]:words[i];
+    if(ctx.measureText(t).width>maxW-12){if(cur)lines.push(cur);cur=words[i];}else cur=t;
+  }
+  if(cur)lines.push(cur);
+  const lh=14;let mlw=0;
+  lines.forEach(function(l){const w=ctx.measureText(l).width;if(w>mlw)mlw=w;});
+  const bw=Math.min(maxW,mlw+16),bh=lines.length*lh+10,bx=~~(cx-bw/2),by=tipY-bh-8;
+  const fillColor=isSelf?'rgba(247,201,72,0.93)':isAgent?'rgba(20,35,50,0.95)':isNPC?'rgba(30,10,50,0.95)':'rgba(18,18,40,0.93)';
+  const strokeColor=isSelf?'#f7c948':isAgent?'#88ddff':isNPC?(npcColor||'#9966cc'):'#5ce0b0';
+  ctx.fillStyle=fillColor;ctx.strokeStyle=strokeColor;ctx.lineWidth=1.5;
+  roundRect(ctx,bx,by,bw,bh,5);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(~~cx-5,tipY);ctx.lineTo(~~cx+5,tipY);ctx.lineTo(~~cx,tipY+8);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=strokeColor;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(~~cx-5,tipY);ctx.lineTo(~~cx,tipY+8);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(~~cx+5,tipY);ctx.lineTo(~~cx,tipY+8);ctx.stroke();
+  const textColor=isSelf?'#0b0b14':isAgent?'#88ddff':isNPC?(npcColor||'#cc99ff'):'#e4e4f0';
+  // Draw text with @mention highlights
+  lines.forEach(function(l,i){
+    var x=bx+8; var y2=by+14+i*lh;
+    // Split on @mentions and draw segments
+    var parts=l.split(/(@\S+)/g);
+    parts.forEach(function(part){
+      if(part.startsWith('@')){
+        var isAll=part.toLowerCase()==='@all';
+        ctx.fillStyle=isAll?'rgba(180,180,180,0.9)':'#f7c948';
+        ctx.font='bold 10px "Space Mono",monospace';
+      } else {
+        ctx.fillStyle=textColor;
+        ctx.font='10px "Space Mono",monospace';
+      }
+      ctx.fillText(part,x,y2);
+      x+=ctx.measureText(part).width;
+    });
+  });
+  ctx.restore();
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+
+// ============================================================
+// INPUT
+// ============================================================
+document.addEventListener('keydown',function(e){
+  keys[e.key.toLowerCase()]=true;
+  const typing=document.activeElement===chatInput||document.activeElement===dmInput;
+  if(e.key===' '&&!typing)e.preventDefault();
+  if((e.key==='t'||e.key==='T')&&!typing){e.preventDefault();chatInput.focus();switchTab('chat');}
+  if(e.key==='Enter'&&document.activeElement===chatInput)sendChat();
+  if(e.key==='Enter'&&document.activeElement===dmInput)sendDM();
+  if(e.key==='Escape'){
+    chatInput.blur();dmInput.blur();
+    if(convLock)endConversation(true);
+  }
+});
+document.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+
+// ============================================================
+// ENTER PLAZA
+// ============================================================
+function enterPlaza(){
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('plazaScreen').classList.add('active');
+  document.getElementById('myNameDisplay').textContent=myUsername;
+  updatePlayersList();updateAgentPanel();
+  let attempts=0;
+  function tryStart(){
+    attempts++;
+    if(resizePlaza()){
+      me.x=canvas.width/2+(Math.random()-.5)*200;
+      me.y=canvas.height*.6+(Math.random()-.5)*80;
+      connectWS();
+      if(!rafId)rafId=requestAnimationFrame(gameLoop);
+    }else if(attempts<30)setTimeout(tryStart,30);
+  }
+  requestAnimationFrame(function(){requestAnimationFrame(tryStart);});
+}
+window.addEventListener('resize',function(){if(canvas.width>0)resizePlaza();});
+
+// ============================================================
+// INIT
+// ============================================================
+buildLoginUI();
+requestAnimationFrame(updatePreview);
+</script>
+</body>
+</html>
