@@ -83,3 +83,7 @@ OLLAMA_MODEL = "qwen2.5:7b"   # larger = smarter but slower
 | ENTER | Send message |
 | ESC | Unfocus input |
 | Click character | Open DM |
+
+## Thank You
+Thank you for itch.io user JIK-A-4 (https://jik-a-4.itch.io/)
+we use asset from https://jik-a-4.itch.io/metrocity-free-topdown-character-pack
